@@ -1,16 +1,15 @@
 ---
-#- include_tasks: variables.yml
-
-- include_tasks: setup_iavf_from_git.yml
+- name: Fetch the iavf driver from Git
+  ansible.builtin.include_tasks: setup_iavf_from_git.yml
   when: iavf_install_type == 'git'
 
-- include_tasks: setup_iavf_from_source.yml
-  when: iavf_install_type == 'source'
+- name: Run the optional source or RPM installer
+  ansible.builtin.include_tasks: "setup_iavf_from_{{ iavf_install_type }}.yml"
+  when: iavf_install_type in ['source', 'rpm']
 
-- include_tasks: setup_iavf_from_rpm.yml
-  when: iavf_install_type == 'rpm'
-
-- include_tasks: setup_iavf_from_dkms.yml
-  when: iavf_install_type == 'git' or iavf_install_type == 'source'
-
-
+- name: Install iavf with DKMS
+  ansible.builtin.include_tasks: setup_iavf_from_dkms.yml
+  when:
+    - iavf_install_type in ['git', 'source']
+    # A new Git checkout does not exist on disk during a first check-mode run.
+    - iavf_install_type != 'git' or not ansible_check_mode or __iavf_checkout.before is not none
