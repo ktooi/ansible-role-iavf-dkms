@@ -1,8 +1,14 @@
+{% if __iavf_tracked_conf.stdout | default('') %}
+# Keep the role's module-only installation. Intel's packaging hooks also
+# remove other driver copies and modify the running kernel's initramfs.
+POST_INSTALL=""
+POST_REMOVE=""
+{% else %}
 PACKAGE_NAME="iavf"
-PACKAGE_VERSION="{{ iavf_kern_version }}"
-CLEAN="cd src/; make clean"
-MAKE="cd src/; make default"
-BUILT_MODULE_NAME[0]="iavf"
-DEST_MODULE_LOCATION[0]="/updates/dkms"
 AUTOINSTALL="yes"
-BUILT_MODULE_LOCATION="./src"
+BUILT_MODULE_NAME[0]="iavf"
+BUILT_MODULE_LOCATION[0]="src"
+DEST_MODULE_LOCATION[0]="/updates/dkms"
+{% endif %}
+PACKAGE_VERSION="{{ iavf_driver_version }}"
+MAKE[0]="cd src && make default BUILD_KERNEL=${kernelver} KSRC=${kernel_source_dir}"

@@ -1,0 +1,23 @@
+---
+- name: Verify the installed iavf driver for the requested kernel
+  hosts: iavf_test
+  gather_facts: true
+  tasks:
+    - name: Apply the iavf role
+      ansible.builtin.include_role:
+        name: iavf_dkms
+        public: true
+
+    - name: Verify the driver version and kernel ABI on disk
+      ansible.builtin.command:
+        argv: [modinfo, -k, "{{ iavf_kern_version }}", -F, "{{ item.field }}", iavf]
+      changed_when: false
+      register: iavf_modinfo
+      failed_when: >-
+        iavf_modinfo.rc != 0 or
+        (iavf_modinfo.stdout.split() | first | default('')) != item.expected
+      loop:
+        - field: version
+          expected: "{{ iavf_driver_version }}"
+        - field: vermagic
+          expected: "{{ iavf_kern_version }}"

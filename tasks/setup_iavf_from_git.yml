@@ -1,8 +1,9 @@
 ---
-- name: git clone iavf driver
-  git:
+- name: Check out the selected iavf driver
+  ansible.builtin.git:
     repo: "{{ iavf_driver_git_url }}"
     dest: "{{ iavf_src_dir }}"
     version: "{{ iavf_driver_git_tag }}"
+  register: __iavf_checkout
   tags: iavf
   become: true
